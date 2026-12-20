@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: contractiq
+      POSTGRES_USER: contractiq
+      POSTGRES_PASSWORD: contractiq_dev_password
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contractiq -d contractiq"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/contractiq
+      DB_USER: contractiq
+      DB_PASS: contractiq_dev_password
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-dummy}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

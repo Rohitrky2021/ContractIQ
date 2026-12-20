@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContractIQ — AI Contract Term Extraction &amp; Payment Validation</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --pass: #22c55e;
+      --pass-bg: rgba(34, 197, 94, 0.14);
+      --fail: #ef4444;
+      --fail-bg: rgba(239, 68, 68, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header {
+      text-align: center;
+      padding: 2rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      letter-spacing: -0.02em;
+    }
+    .pitch {
+      margin: 0.75rem auto 1.25rem;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+    .repo-link {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      background: var(--accent);
+      color: #0b1220;
+      font-weight: 600;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    .repo-link:hover { background: #7dd3fc; }
+    section {
+      margin-top: 2.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.35rem;
+    }
+    .notice {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .arch-wrap {
+      overflow-x: auto;
+      text-align: center;
+      padding: 0.5rem 0;
+    }
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      resize: vertical;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    input {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.92rem;
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    button {
+      padding: 0.55rem 1.05rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn-primary { background: var(--accent); color: #0b1220; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-secondary:hover { background: #475569; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    code {
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .pill-pass { background: var(--pass-bg); color: var(--pass); }
+    .pill-fail { background: var(--fail-bg); color: var(--fail); }
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Java 21 · Spring Boot 3.3 · Spring AI 1.0 · Gemini</div>
+      <h1>ContractIQ</h1>
+      <p class="pitch">
+        Extract structured payment terms from contracts using Gemini via Spring AI, persist them in PostgreSQL,
+        and validate invoices/payments with clear PASS/FAIL checks.
+      </p>
+      <a class="repo-link" href="https://github.com/Rohitrky2021/ContractIQ" target="_blank" rel="noopener">
+        View on GitHub →
+      </a>
+    </header>
+
+    <section>
+      <h2>Architecture</h2>
+      <div class="arch-wrap">
+        <svg viewBox="0 0 860 210" width="100%" style="max-width:860px" role="img" aria-label="ContractIQ architecture diagram">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8" />
+            </marker>
+          </defs>
+          <!-- Angular UI -->
+          <rect x="20" y="35" width="160" height="68" rx="10" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="100" y="65" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">Angular UI</text>
+          <text x="100" y="85" fill="#94a3b8" font-size="11" text-anchor="middle">(localhost:4200)</text>
+
+          <!-- Spring Boot API -->
+          <rect x="240" y="35" width="180" height="68" rx="10" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="330" y="65" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">Spring Boot API</text>
+          <text x="330" y="85" fill="#94a3b8" font-size="11" text-anchor="middle">ContractIQ REST Service</text>
+
+          <!-- Spring AI -->
+          <rect x="480" y="35" width="150" height="68" rx="10" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="555" y="65" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">Spring AI 1.0</text>
+          <text x="555" y="85" fill="#94a3b8" font-size="11" text-anchor="middle">ChatClient / Fallback</text>
+
+          <!-- Gemini -->
+          <rect x="690" y="35" width="150" height="68" rx="10" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="765" y="65" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">Gemini 2.5 Flash</text>
+          <text x="765" y="85" fill="#94a3b8" font-size="11" text-anchor="middle">OpenAI-compat API</text>
+
+          <!-- PostgreSQL -->
+          <rect x="240" y="135" width="180" height="58" rx="10" fill="#0b1220" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="330" y="162" fill="#e2e8f0" font-size="14" font-weight="600" text-anchor="middle">PostgreSQL</text>
+          <text x="330" y="180" fill="#94a3b8" font-size="11" text-anchor="middle">(H2 in dev/offline)</text>
+
+          <!-- Arrows -->
+          <line x1="180" y1="69" x2="236" y2="69" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="420" y1="69" x2="476" y2="69" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="630" y1="69" x2="686" y2="69" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="330" y1="103" x2="330" y2="131" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>Interactive Demo</h2>
+      <div class="notice">
+        In-browser demo uses the offline rule-based extractor; the API uses Gemini.
+      </div>
+
+      <label for="contractText">Contract text (editable)</label>
+      <textarea id="contractText">This Master Services Agreement is entered into between Acme Retail Pvt Ltd ("Client") and Veridian Cloud Labs ("Vendor").
+The total contract value payable by Client to Vendor under this Agreement shall be INR 5,00,000.
+Payment terms are Net 30 from the Effective Date.
+Due date: 2026-05-15.
+Any overdue balance shall accrue a late fee of 2% on the overdue contract amount.</textarea>
+
+      <div class="actions">
+        <button class="btn-primary" id="extractBtn" type="button">Extract terms</button>
+      </div>
+
+      <table id="termsTable" aria-label="Extracted contract terms">
+        <thead>
+          <tr><th>Field</th><th>Extracted Value</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h3 style="margin:1.5rem 0 0.5rem;font-size:1.05rem;">Payment to Validate</h3>
+      <div class="grid">
+        <div>
+          <label for="payAmount">Amount</label>
+          <input id="payAmount" type="number" step="0.01" value="500000.00" />
+        </div>
+        <div>
+          <label for="payCurrency">Currency</label>
+          <input id="payCurrency" type="text" value="INR" />
+        </div>
+        <div>
+          <label for="payDate">Paid On</label>
+          <input id="payDate" type="date" value="2026-05-25" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-secondary" id="validateBtn" type="button">Validate payment</button>
+      </div>
+
+      <table id="validationTable" aria-label="Validation report">
+        <thead>
+          <tr><th>Check</th><th>Status</th><th>Detail</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>API Endpoints</h2>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Path</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>POST</code></td><td><code>/api/contracts</code></td><td>Accepts <code>{title, text}</code>, extracts terms, saves and returns contract</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/contracts/{id}</code></td><td>Fetches a stored contract and its extracted terms</td></tr>
+          <tr><td><code>POST</code></td><td><code>/api/contracts/{id}/validate</code></td><td>Validates a <code>Payment</code> JSON against contract terms and returns PASS/FAIL checks</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <a href="https://github.com/Rohitrky2021/ContractIQ" target="_blank" rel="noopener">github.com/Rohitrky2021/ContractIQ</a>
+      · MIT License · Rohit Yadav (2026)
+    </footer>
+  </div>
+
+  <script>
+    let latestTerms = null;
+
+    function normalizeCurrency(token) {
+      const upper = token.trim().toUpperCase();
+      if (upper.startsWith("RS") || upper === "₹") return "INR";
+      if (upper === "$") return "USD";
+      if (upper === "€") return "EUR";
+      if (upper === "£") return "GBP";
+      return upper;
+    }
+
+    function extractTerms(text) {
+      const partiesMatch = text.match(/between\s+([^,\n]+?)\s*(?:\([^)]*\))?\s+and\s+([^,\n]+?)\s*(?:\([^)]*\)|[.,\n])/is);
+      const amountMatch = text.match(/\b(INR|USD|EUR|GBP|Rs\.?|₹|\$|€|£)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+      const netMatch = text.match(/\bNet\s*[- ]?(\d{1,3})\b/i);
+      const lateFeeMatch = text.match(/late\s+fee(?:\s+of)?\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?)\s*%/i);
+      const dueIsoMatch = text.match(/due\s+(?:date|on|by)[:\s]+(\d{4}-\d{2}-\d{2})/i);
+
+      return {
+        partyA: partiesMatch ? partiesMatch[1].trim() : null,
+        partyB: partiesMatch ? partiesMatch[2].trim() : null,
+        totalAmount: amountMatch ? parseFloat(amountMatch[2].replace(/,/g, "")) : null,
+        currency: amountMatch ? normalizeCurrency(amountMatch[1]) : null,
+        paymentTermsDays: netMatch ? parseInt(netMatch[1], 10) : null,
+        lateFeePercent: lateFeeMatch ? parseFloat(lateFeeMatch[1]) : null,
+        dueDate: dueIsoMatch ? dueIsoMatch[1] : null
+      };
+    }
+
+    function renderTerms(terms) {
+      const tbody = document.querySelector("#termsTable tbody");
+      const rows = [
+        ["Party A", terms.partyA ?? "—"],
+        ["Party B", terms.partyB ?? "—"],
+        ["Total Amount", terms.totalAmount !== null ? terms.totalAmount.toFixed(2) : "—"],
+        ["Currency", terms.currency ?? "—"],
+        ["Due Date", terms.dueDate ?? "—"],
+        ["Payment Terms (days)", terms.paymentTermsDays !== null ? String(terms.paymentTermsDays) : "—"],
+        ["Late Fee (%)", terms.lateFeePercent !== null ? String(terms.lateFeePercent) + "%" : "—"]
+      ];
+      tbody.innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td><code>${v}</code></td></tr>`).join("");
+    }
+
+    function validatePayment(terms, payment) {
+      const checks = [];
+      const tolerance = 0.01;
+
+      if (!terms.currency) {
+        checks.push(["CURRENCY_MATCH", "FAIL", "Contract currency is missing"]);
+      } else if (terms.currency.toUpperCase() === payment.currency.toUpperCase()) {
+        checks.push(["CURRENCY_MATCH", "PASS", `Currency matches (${payment.currency.toUpperCase()})`]);
+      } else {
+        checks.push(["CURRENCY_MATCH", "FAIL", `Expected ${terms.currency} but got ${payment.currency}`]);
+      }
+
+      let isLate = false;
+      if (!terms.dueDate) {
+        checks.push(["ON_TIME", "FAIL", "Contract due date is missing"]);
+      } else if (payment.paidOn <= terms.dueDate) {
+        checks.push(["ON_TIME", "PASS", `Paid on ${payment.paidOn} (due ${terms.dueDate})`]);
+      } else {
+        isLate = true;
+        checks.push(["ON_TIME", "FAIL", `Late payment: paid on ${payment.paidOn}, due ${terms.dueDate}`]);
+      }
+
+      if (terms.totalAmount === null || Number.isNaN(terms.totalAmount)) {
+        checks.push(["AMOUNT_MATCH", "FAIL", "Contract total amount is missing"]);
+      } else if (isLate && terms.lateFeePercent && terms.lateFeePercent > 0) {
+        const lateFee = Math.round(terms.totalAmount * terms.lateFeePercent) / 100;
+        const expectedWithFee = terms.totalAmount + lateFee;
+        const matchesWithFee = Math.abs(payment.amount - expectedWithFee) <= tolerance;
+
+        checks.push([
+          "AMOUNT_MATCH",
+          matchesWithFee ? "PASS" : (Math.abs(payment.amount - terms.totalAmount) <= tolerance ? "PASS" : "FAIL"),
+          matchesWithFee
+            ? `Payment covers base amount ${terms.totalAmount.toFixed(2)} plus late fee ${lateFee.toFixed(2)}`
+            : `Expected ${expectedWithFee.toFixed(2)} (incl. late fee) but got ${payment.amount.toFixed(2)}`
+        ]);
+        checks.push([
+          "LATE_FEE",
+          matchesWithFee ? "PASS" : "FAIL",
+          matchesWithFee
+            ? `Late fee of ${terms.lateFeePercent}% (${lateFee.toFixed(2)}) applied correctly`
+            : `Late fee of ${terms.lateFeePercent}% (${lateFee.toFixed(2)}) missing or incorrect; expected total ${expectedWithFee.toFixed(2)}`
+        ]);
+      } else {
+        const ok = Math.abs(payment.amount - terms.totalAmount) <= tolerance;
+        checks.push([
+          "AMOUNT_MATCH",
+          ok ? "PASS" : "FAIL",
+          ok
+            ? `Paid amount ${payment.amount.toFixed(2)} matches contract amount ${terms.totalAmount.toFixed(2)}`
+            : `Expected ${terms.totalAmount.toFixed(2)} but got ${payment.amount.toFixed(2)}`
+        ]);
+      }
+      return checks;
+    }
+
+    function renderValidation(checks) {
+      const tbody = document.querySelector("#validationTable tbody");
+      tbody.innerHTML = checks.map(([name, status, detail]) => {
+        const cls = status === "PASS" ? "pill-pass" : "pill-fail";
+        return `<tr><td><code>${name}</code></td><td><span class="pill ${cls}">${status}</span></td><td>${detail}</td></tr>`;
+      }).join("");
+    }
+
+    function runExtract() {
+      latestTerms = extractTerms(document.getElementById("contractText").value);
+      renderTerms(latestTerms);
+    }
+
+    function runValidate() {
+      if (!latestTerms) runExtract();
+      const payment = {
+        amount: parseFloat(document.getElementById("payAmount").value || "0"),
+        currency: document.getElementById("payCurrency").value.trim(),
+        paidOn: document.getElementById("payDate").value
+      };
+      renderValidation(validatePayment(latestTerms, payment));
+    }
+
+    document.getElementById("extractBtn").addEventListener("click", runExtract);
+    document.getElementById("validateBtn").addEventListener("click", runValidate);
+
+    runExtract();
+    runValidate();
+  </script>
+</body>
+</html>

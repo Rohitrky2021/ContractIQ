@@ -1,0 +1,34 @@
+MASTER SERVICES AGREEMENT (SAMPLE — FICTIONAL)
+
+Effective Date: April 15, 2026
+Agreement Reference: MSA-2026-0415
+
+This Master Services Agreement ("Agreement") is entered into between Acme Retail Pvt Ltd ("Client"), having its registered office in Bengaluru, India, and Veridian Cloud Labs ("Vendor"), having its registered office in Pune, India.
+
+1. Scope of Services
+Vendor shall provide cloud platform modernization, API integration, and automated testing services as mutually agreed in writing. The work will be executed over two phases spanning eight weeks from the Effective Date.
+
+2. Fees and Total Contract Value
+The total contract value payable by Client to Vendor under this Agreement shall be INR 5,00,000 (Indian Rupees Five Lakh only), exclusive of applicable statutory taxes.
+
+3. Payment Terms and Schedule
+All invoices issued by Vendor are payable under Net 30 terms from the Effective Date.
+Due date: 2026-05-15.
+
+Milestones:
+- Milestone 1 (Discovery & Architecture Sign-off): 40% — INR 2,00,000
+- Milestone 2 (Production Cutover & Acceptance): 60% — INR 3,00,000
+
+4. Late Payment Fee
+Any undisputed invoice amount remaining unpaid after the due date shall accrue a late fee of 2% on the overdue contract amount until settled in full.
+
+5. Currency and Method of Payment
+All payments shall be made in INR via NEFT/RTGS bank transfer to the account designated on Vendor's invoice.
+
+6. Confidentiality
+Each party agrees to protect the other party's confidential business and technical information using at least reasonable care for a period of two (2) years following expiration or termination.
+
+7. Termination
+Either party may terminate this Agreement upon thirty (30) days' prior written notice in the event of an uncured material breach.
+
+IN WITNESS WHEREOF, the authorized representatives of the parties have executed this Agreement as of the Effective Date written above.
